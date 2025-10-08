@@ -1,0 +1,112 @@
+<!-- templates/family_events_section.html -->
+<div class="col-md-6">
+    <h3>🎉 My Created Events</h3>
+    <ul class="list-group mb-4">
+        {% for ev in events %}
+            {% if ev.created_by == request.user %}
+                <li class="list-group-item">
+                    <strong>{{ ev.title }}</strong>
+                    ({{ ev.starts_at|date:"M d, Y H:i" }} → {{ ev.ends_at|date:"M d, Y H:i" }})<br>
+                    <em>{{ ev.description|default:"No description" }}</em>
+
+                    <div class="mt-2">
+                        <span class="badge bg-secondary">Your Event</span>
+
+                        <form method="post" action="{% url 'delete_event' ev.id %}" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-danger"
+                                    onclick="return confirm('Are you sure you want to delete this event?');">
+                                Delete
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Planner Responses -->
+                    <div class="mt-2">
+                        {% if ev.responses %}
+                            <ul class="mt-2">
+                                {% for response in ev.responses.all %}
+                                    <li>
+                                        {{ response.planner.full_name|default:response.planner.username }} -
+                                        {% if response.is_available %}
+                                            <span class="text-success">Available</span>
+                                        {% else %}
+                                            <span class="text-danger">Not Available</span>
+                                        {% endif %}
+                                        {% if response.message %}<br>📝 "{{ response.message }}"{% endif %}
+                                        {% if response.quotation_amount %}<br>💰 Quotation: ₹{{ response.quotation_amount }}{% endif %}
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p class="text-muted mt-2">No planner responses yet.</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Assign Planner -->
+                    <div class="mt-2">
+                        <form method="post" action="{% url 'assign_to_planner' ev.id %}" class="d-inline">
+                            {% csrf_token %}
+                            {% if planners %}
+                                <select name="planner" class="form-select form-select-sm d-inline w-auto">
+                                    {% for planner in planners %}
+                                        <option value="{{ planner.id }}">
+                                            {{ planner.full_name|default:planner.username }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-primary">Assign</button>
+                            {% else %}
+                                <span class="text-muted">No planners available</span>
+                            {% endif %}
+                        </form>
+                    </div>
+                </li>
+            {% endif %}
+        {% empty %}
+            <li class="list-group-item">No events created by you.</li>
+        {% endfor %}
+    </ul>
+
+    <h3>👪 Family Events by Others</h3>
+    <ul class="list-group mb-3">
+        {% for ev in events %}
+            {% if ev.created_by != request.user %}
+                <li class="list-group-item">
+                    <strong>{{ ev.title }}</strong> 
+                    ({{ ev.starts_at|date:"M d, Y H:i" }} → {{ ev.ends_at|date:"M d, Y H:i" }})<br>
+                    <em>{{ ev.description|default:"No description" }}</em>
+
+                    <div class="mt-2">
+                        <a href="{% url 'respond_event' ev.id %}" class="btn btn-sm btn-success">Respond</a>
+                        <a href="{% url 'set_reminder' ev.id %}" class="btn btn-sm btn-warning">Set Reminder</a>
+                    </div>
+
+                    {% if ev.family_responses.exists %}
+                        <ul class="mt-2">
+                            {% for resp in ev.family_responses.all %}
+                                <li>
+                                    <strong>{{ resp.user.username }}</strong> -
+                                    {% if resp.is_attending %}
+                                        <span class="text-success">Attending</span>
+                                    {% else %}
+                                        <span class="text-danger">Not Attending</span>
+                                    {% endif %}
+                                    {% if resp.message %}
+                                        <br>📝 {{ resp.message }}
+                                    {% endif %}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="text-muted mt-2">No responses yet.</p>
+                    {% endif %}
+                </li>
+            {% endif %}
+        {% empty %}
+            <li class="list-group-item">No family events found.</li>
+        {% endfor %}
+    </ul>
+
+    <a href="{% url 'create_event' %}" class="btn btn-primary">+ Create Event</a>
+</div>

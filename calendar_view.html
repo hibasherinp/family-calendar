@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Family Calendars{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h2 class="mb-4 text-center">Family Calendars</h2>
+
+  <div class="row g-4">
+    {% for cal in calendars %}
+      <div class="col-md-4 col-sm-6">
+        <div class="card shadow-sm h-100" style="border: 2px solid {{ cal.color }};">
+          <div class="card-header text-white text-center" style="background-color: {{ cal.color }};">
+            <h5 class="mb-0 text-capitalize">{{ cal.name }}</h5>
+            <small>Visibility: {{ cal.get_visibility_display }}</small>
+          </div>
+          <div class="card-body">
+            {% if cal.event_set.all %}
+              {% for ev in cal.event_set.all %}
+                <div class="mb-3 p-2 border rounded">
+                  <h6 class="fw-bold mb-1">{{ ev.title }}</h6>
+                  <small class="text-muted">
+                    ({{ ev.starts_at|date:"M d, Y H:i" }} → {{ ev.ends_at|date:"M d, Y H:i" }})
+                  </small>
+                  {% if ev.description %}
+                    <p class="mt-1 mb-1"><i>{{ ev.description }}</i></p>
+                  {% endif %}
+                  {% if ev.location %}
+                    <p class="mb-1">📍 {{ ev.location }}</p>
+                  {% endif %}
+                  {% if ev.all_day %}
+                    <span class="badge bg-info text-dark">All Day</span>
+                  {% endif %}
+                  <div class="mt-2">
+                    <a href="#" class="btn btn-sm btn-outline-primary">View</a>
+                    <a href="#" class="btn btn-sm btn-outline-success">Edit</a>
+                    <a href="#" class="btn btn-sm btn-outline-danger">Delete</a>
+                  </div>
+                </div>
+              {% endfor %}
+            {% else %}
+              <p class="text-muted">No events found.</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <p class="text-center text-muted">No calendars available.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<style>
+  .card {
+    border-radius: 15px;
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 10px;
+  }
+  .card-body {
+    background: #fff;
+  }
+</style>
+{% endblock %}
